@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String
+  phone     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  requests  Request[]
+}
+
+model Request {
+  id                  String   @id @default(cuid())
+  reference           String   @unique
+  type                String
+  status              String   @default("NEW")
+  userId              String
+  user                User     @relation(fields: [userId], references: [id])
+  material            String
+  color               String
+  quantity            Int      @default(1)
+  notes               String?
+  finish              String?
+  urgency             String?
+  volumeCm3           Float?
+  sizeXMm             Float?
+  sizeYMm             Float?
+  sizeZMm             Float?
+  estimatedPriceCents Int?
+  description         String?
+  objectType          String?
+  approxDimensions    String?
+  budget              String?
+  detailLevel         String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  files               File[]
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model File {
+  id           String   @id @default(cuid())
+  kind         String
+  originalName String
+  storageKey   String
+  url          String?
+  mimeType     String
+  sizeBytes    Int
+  requestId    String?
+  request      Request? @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+
+  @@index([requestId])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+}
