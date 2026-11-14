@@ -12,19 +12,19 @@ Chaque demande est enregistrée en base, reçoit une référence (`STR-AAMMJJ-XX
 - Next.js 15 (App Router) + TypeScript strict
 - Tailwind CSS 4 + shadcn/ui (Radix)
 - React Three Fiber + Three.js (visionneuse, galerie et hero en 3D temps réel)
-- Prisma + SQLite (migrable vers PostgreSQL)
+- Prisma + PostgreSQL (Neon)
 - React Hook Form + Zod (mêmes schémas côté client et serveur)
 - Resend pour les emails
 - Framer Motion, Lucide React, next-themes (mode clair / sombre)
 
 ## Démarrage
 
-Prérequis : Node.js 20.9 ou plus récent.
+Prérequis : Node.js 20.9 ou plus récent et une base PostgreSQL (un projet Neon gratuit suffit, ou la même base que la production).
 
 ```bash
 npm install                # installe les dépendances, génère le client Prisma et copie le moteur STEP
-cp .env.example .env       # puis ajustez les valeurs si besoin
-npx prisma migrate dev     # crée la base SQLite prisma/dev.db
+cp .env.example .env       # renseignez DATABASE_URL et DATABASE_URL_UNPOOLED
+npx prisma migrate deploy  # crée les tables
 npm run dev                # http://localhost:3000
 ```
 
@@ -45,7 +45,8 @@ Sans `RESEND_API_KEY`, les emails ne sont pas envoyés mais leur contenu complet
 
 | Variable | Description |
 | --- | --- |
-| `DATABASE_URL` | `file:./dev.db` en local, URL PostgreSQL en production |
+| `DATABASE_URL` | URL PostgreSQL poolée (requêtes de l'application) |
+| `DATABASE_URL_UNPOOLED` | URL PostgreSQL directe (migrations) |
 | `NEXT_PUBLIC_SITE_URL` | URL publique, utilisée dans les emails et le sitemap |
 | `NEXT_PUBLIC_STORAGE_DRIVER` | `local` (disque) ou `blob` (Vercel Blob) |
 | `UPLOAD_DIR` | Dossier de stockage local (défaut `storage/uploads`, hors de `public/`) |
@@ -77,14 +78,16 @@ src/lib/server/            base de données, stockage, signatures de fichiers, e
 - **Prix** : `src/lib/pricing.ts` est la source unique, utilisée par l'estimation en direct, la page Tarifs et le serveur, qui recalcule le prix au lieu de faire confiance au client.
 - **Anti-spam** : champ piège invisible sur tous les formulaires.
 
-## Déploiement sur Vercel
+## Déploiement sur Vercel (gratuit)
 
-Le système de fichiers de Vercel est éphémère et le corps des requêtes est limité à 4,5 Mo : il faut donc une base PostgreSQL et Vercel Blob.
+Le système de fichiers de Vercel est éphémère et les requêtes sont limitées à 4,5 Mo : la production utilise donc Neon (PostgreSQL) et Vercel Blob, tous deux disponibles gratuitement depuis le tableau de bord Vercel.
 
-1. **Base de données** : créez une base PostgreSQL (Vercel Postgres, Neon, Supabase…). Dans `prisma/schema.prisma`, remplacez `provider = "sqlite"` par `provider = "postgresql"`, supprimez `prisma/migrations`, puis exécutez `npx prisma migrate dev --name init` avec la nouvelle `DATABASE_URL` pour générer des migrations PostgreSQL. Committez-les.
-2. **Stockage** : créez un store Vercel Blob sur le projet (la variable `BLOB_READ_WRITE_TOKEN` est ajoutée automatiquement) et définissez `NEXT_PUBLIC_STORAGE_DRIVER=blob`. Les fichiers sont alors envoyés directement du navigateur vers Blob (jusqu'à 50 Mo, en multipart), puis enregistrés et vérifiés par `/api/uploads/register`.
-3. **Emails** : ajoutez `RESEND_API_KEY`, `EMAIL_FROM` (domaine vérifié) et `ADMIN_EMAIL`.
-4. Définissez `NEXT_PUBLIC_SITE_URL` sur votre domaine, puis changez la commande de build en `prisma migrate deploy && npm run build`.
+1. Sur vercel.com, **Add New → Project**, importez le repo GitHub, puis cliquez sur **Deploy** (le premier build échoue tant que la base n'est pas branchée, c'est normal).
+2. Onglet **Storage** du projet : **Create Database → Neon** (crée `DATABASE_URL` et `DATABASE_URL_UNPOOLED`), puis **Create → Blob** avec un accès **public** (crée `BLOB_READ_WRITE_TOKEN`).
+3. **Settings → Environment Variables** : ajoutez `NEXT_PUBLIC_STORAGE_DRIVER=blob`, `NEXT_PUBLIC_SITE_URL` (l'URL `https://….vercel.app` du projet), `ADMIN_EMAIL`, et si vous avez un compte Resend `RESEND_API_KEY` et `EMAIL_FROM`.
+4. **Deployments → Redeploy**. Le script `vercel-build` applique automatiquement les migrations (`prisma migrate deploy`) avant le build.
+
+Les fichiers sont envoyés directement du navigateur vers Blob (jusqu'à 50 Mo, en multipart), puis vérifiés et enregistrés par `/api/uploads/register`.
 
 ## Personnalisation
 
