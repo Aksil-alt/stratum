@@ -1,5 +1,11 @@
 # Stratum — impression 3D à la demande
 
+> Projet de démonstration : l'entreprise est fictive, aucune commande n'est fabriquée ni facturée.
+
+**Voir le site : https://stratum-sigma-jet.vercel.app**
+
+![Accueil](docs/captures/accueil.png)
+
 Application web complète pour un service d'impression 3D, avec deux parcours :
 
 1. **J'ai mon fichier 3D** (`/upload`) : dépôt d'un fichier STL, OBJ, 3MF, STEP/STP ou PLY (50 Mo max), aperçu 3D interactif, calcul automatique des dimensions et du volume, choix des options (matériau, couleur, finition, quantité, délai, notes) et estimation de prix en direct.
@@ -28,7 +34,7 @@ npx prisma migrate deploy  # crée les tables
 npm run dev                # http://localhost:3000
 ```
 
-Sans `RESEND_API_KEY`, les emails ne sont pas envoyés mais leur contenu complet est affiché dans la console du serveur, ce qui permet de tester tout le parcours en local.
+Sans `RESEND_API_KEY`, les emails ne sont pas envoyés : la page de confirmation l'indique, et leur contenu complet est affiché dans la console du serveur, ce qui permet de tester tout le parcours en local.
 
 ### Scripts
 

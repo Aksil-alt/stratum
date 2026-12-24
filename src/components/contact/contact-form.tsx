@@ -23,7 +23,7 @@ const DEFAULT_VALUES: ContactMessageValues = {
 };
 
 export function ContactForm() {
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
   const form = useForm<ContactMessageValues>({
     resolver: zodResolver(contactMessageSchema),
     defaultValues: DEFAULT_VALUES,
@@ -34,24 +34,24 @@ export function ContactForm() {
   const onSubmit = handleSubmit(async (values) => {
     try {
       await postJson("/api/contact", values);
-      setSentTo(values.email);
+      setSent(true);
       reset(DEFAULT_VALUES);
     } catch (error) {
       reportSubmitError(error, setError);
     }
   });
 
-  if (sentTo) {
+  if (sent) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl border bg-card p-10 text-center" role="status">
         <span className="flex size-12 items-center justify-center rounded-full bg-success/15 text-success">
           <CheckCircle2 className="size-6" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-lg font-semibold">Message envoyé</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Nous vous répondons à {sentTo} dans les plus brefs délais.</p>
+          <h2 className="text-lg font-semibold">Message enregistré</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Merci ! Ce site est une démonstration : votre message est bien arrivé, mais personne n&apos;y répondra.</p>
         </div>
-        <Button variant="outline" onClick={() => setSentTo(null)}>
+        <Button variant="outline" onClick={() => setSent(false)}>
           Envoyer un autre message
         </Button>
       </div>

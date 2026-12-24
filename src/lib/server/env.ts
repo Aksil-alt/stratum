@@ -7,7 +7,7 @@ const envSchema = z.object({
   BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
   RESEND_API_KEY: z.string().min(1).optional(),
   EMAIL_FROM: z.string().min(1).default("Stratum <onboarding@resend.dev>"),
-  ADMIN_EMAIL: z.email().default("admin@stratum3d.fr"),
+  ADMIN_EMAIL: z.email().default("admin@stratum.example"),
 });
 
 const definedVariables = Object.fromEntries(
@@ -25,3 +25,6 @@ if (parsed.data.NEXT_PUBLIC_STORAGE_DRIVER === "blob" && !parsed.data.BLOB_READ_
 }
 
 export const env = parsed.data;
+
+/** Sans clé Resend, les emails sont seulement affichés dans la console du serveur. */
+export const emailEnabled = Boolean(env.RESEND_API_KEY);

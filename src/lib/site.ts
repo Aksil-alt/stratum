@@ -4,10 +4,11 @@ export const siteConfig = {
   description:
     "Impression 3D professionnelle à partir de votre fichier ou modélisation sur mesure : PLA, PETG, ABS, TPU, résine et nylon. Devis rapide, fabrication en France.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  // Coordonnées fictives : domaine .example (réservé) et numéro de la tranche réservée à la fiction par l'Arcep.
   contact: {
-    email: "contact@stratum3d.fr",
-    phone: "+33 4 78 00 42 10",
-    phoneHref: "tel:+33478004210",
+    email: "contact@stratum.example",
+    phone: "+33 4 65 71 42 10",
+    phoneHref: "tel:+33465714210",
     address: "12 rue des Ateliers, 69007 Lyon",
     hours: "Lun – Ven, 9h – 18h",
   },

@@ -36,6 +36,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="fr" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body className="flex min-h-dvh flex-col antialiased">
         <ThemeProvider>
+          <p className="bg-primary px-4 py-2 text-center text-xs font-medium text-primary-foreground">
+            Projet de démonstration : Stratum est une entreprise fictive, aucune commande n&apos;est fabriquée ni facturée.
+          </p>
           <SiteHeader />
           <main id="contenu" className="flex-1">
             {children}

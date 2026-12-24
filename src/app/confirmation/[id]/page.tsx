@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { formatBytes, formatDate } from "@/lib/format";
 import { requestTypeLabel, summarizeRequest } from "@/lib/request-summary";
 import { siteConfig } from "@/lib/site";
+import { emailEnabled } from "@/lib/server/env";
 import { findRequestForConfirmation } from "@/lib/server/requests";
 
 export const metadata: Metadata = {
@@ -50,7 +51,9 @@ export default async function ConfirmationPage({ params }: ConfirmationPageProps
         </p>
         <p className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
           <Mail className="size-4" aria-hidden="true" />
-          Un récapitulatif a été envoyé à {request.user.email}
+          {emailEnabled
+            ? `Un récapitulatif est envoyé à ${request.user.email}`
+            : "Version de démonstration : aucun email n'est envoyé. Gardez cette page pour retrouver votre récapitulatif."}
         </p>
       </div>
 
